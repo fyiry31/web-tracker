@@ -1,0 +1,613 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .lt-root {
+    --bg: #0F1419;
+    --panel: #171D24;
+    --panel-2: #1D242C;
+    --line: #2A3340;
+    --text: #E8ECF1;
+    --muted: #7C8A9A;
+    --accent: #5EEAD4;
+    --done: #34D399;
+    --progress-bg: #1D242C;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 1.75rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .lt-root * { box-sizing: border-box; }
+  .lt-header { margin-bottom: 1.25rem; }
+  .lt-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  .lt-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px; margin: 0 0 4px; }
+  .lt-sub { color: var(--muted); font-size: 13px; margin: 0; }
+
+  .lt-progress-wrap { margin: 1.25rem 0 1.5rem; }
+  .lt-progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .lt-progress-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+  .lt-progress-count { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: var(--accent); }
+  .lt-progress-track { height: 8px; background: var(--progress-bg); border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+  .lt-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #34D399); border-radius: 5px; transition: width 0.3s ease; }
+
+  .lt-week { margin-bottom: 0.5rem; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  .lt-week-header {
+    display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
+    cursor: pointer; user-select: none; gap: 8px;
+  }
+  .lt-week-header:hover { background: var(--panel-2); }
+  .lt-week-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .lt-week-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--bg); background: var(--accent);
+    padding: 2px 7px; border-radius: 4px; font-weight: 500; flex-shrink: 0;
+  }
+  .lt-week-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; }
+  .lt-week-days { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .lt-week-progress { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .lt-week-chevron { color: var(--muted); font-size: 11px; transition: transform 0.2s ease; margin-left: 8px; flex-shrink: 0; }
+  .lt-week.lt-open .lt-week-chevron { transform: rotate(90deg); }
+
+  .lt-week-body { display: none; border-top: 1px solid var(--line); }
+  .lt-week.lt-open .lt-week-body { display: block; }
+
+  .lt-day { border-bottom: 1px dashed var(--line); }
+  .lt-day:last-child { border-bottom: none; }
+  .lt-day-head {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; cursor: pointer;
+  }
+  .lt-day-head:hover { background: var(--panel-2); }
+  .lt-checkbox {
+    width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--muted);
+    flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--bg);
+  }
+  .lt-day.lt-done .lt-checkbox { background: var(--done); border-color: var(--done); }
+  .lt-day-text { flex: 1; }
+  .lt-day-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); margin-right: 6px; }
+  .lt-day-label { font-size: 13.5px; line-height: 1.4; }
+  .lt-day.lt-done .lt-day-label { color: var(--muted); text-decoration: line-through; }
+  .lt-day-toggle { color: var(--muted); font-size: 10px; margin-left: 6px; flex-shrink: 0; margin-top: 3px; }
+
+  .lt-substeps { padding: 2px 14px 12px 42px; display: none; }
+  .lt-day.lt-substeps-open .lt-substeps { display: block; }
+  .lt-substep { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); padding: 3px 0; }
+  .lt-substep-dot { color: var(--accent); flex-shrink: 0; }
+  .lt-substep b { color: var(--text); font-weight: 500; }
+
+  .lt-footer { margin-top: 1.25rem; text-align: center; }
+  .lt-reset {
+    background: none; border: 1px dashed var(--line); color: var(--muted); border-radius: 6px;
+    padding: 6px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; cursor: pointer;
+  }
+  .lt-reset:hover { color: var(--text); border-color: var(--muted); }
+</style>
+
+<div class="lt-root">
+  <div class="lt-header">
+    <p class="lt-eyebrow">60-дневный план</p>
+    <h1 class="lt-title">Путь в веб-разработку</h1>
+    <p class="lt-sub">Кликните на день, чтобы увидеть конкретные шаги и где искать</p>
+  </div>
+
+  <div class="lt-progress-wrap">
+    <div class="lt-progress-top">
+      <span class="lt-progress-label">ОБЩИЙ ПРОГРЕСС</span>
+      <span class="lt-progress-count" id="lt-count">0 / 60</span>
+    </div>
+    <div class="lt-progress-track"><div class="lt-progress-fill" id="lt-progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <div id="lt-weeks"></div>
+
+  <div class="lt-footer">
+    <button class="lt-reset" id="lt-reset">Сбросить прогресс</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  var WEEKS = [
+    {
+      name: 'HTML — основы',
+      days: [
+        { t: 'Установить инструменты', subs: [
+          'Скачайте и установите VS Code — code.visualstudio.com',
+          'Установите расширение "Live Server" внутри VS Code (иконка квадратиков слева → поиск "Live Server" → Install)',
+          'Создайте на компьютере папку "web-learning" — здесь будут жить все проекты'
+        ]},
+        { t: 'Первая HTML-страница', subs: [
+          'Откройте freecodecamp.org → Learn → "Responsive Web Design"',
+          'Пройдите модуль "Basic HTML" (первые ~15 коротких уроков)',
+          'В своей папке создайте файл index.html, откройте через Live Server, чтобы видеть результат сразу'
+        ]},
+        { t: 'Структура документа', subs: [
+          'На MDN (developer.mozilla.org) найдите статью "Getting started with HTML"',
+          'Разберитесь, зачем нужны теги html, head, body, title',
+          'Перепишите структуру в своём index.html руками, не копируя'
+        ]},
+        { t: 'Заголовки, текст, списки', subs: [
+          'freeCodeCamp: продолжите "Basic HTML" — темы про h1-h6, p, ul/ol/li',
+          'Добавьте на свою страницу заголовок и 2 списка (маркированный и нумерованный)',
+          'Если что-то не отображается — открывайте консоль браузера через F12 → вкладка Console, там видны ошибки'
+        ]},
+        { t: 'Ссылки и изображения', subs: [
+          'freeCodeCamp: темы про тег a (ссылки) и img (изображения)',
+          'Разберитесь в разнице между относительным и абсолютным путём к файлу',
+          'Добавьте на страницу картинку (любую из интернета или свою) и ссылку на другой сайт'
+        ]},
+        { t: 'Формы и таблицы', subs: [
+          'freeCodeCamp: раздел про формы (form, input, label, button)',
+          'MDN: статья "Your first form" — если формы не понятны с первого раза',
+          'Соберите простую форму: имя, email, кнопка "отправить" (пока без обработки)'
+        ]},
+        { t: 'Итог недели — страница о себе', subs: [
+          'Соберите всё выученное в одну страницу: заголовок, фото, список навыков, форма связи',
+          'Не думайте про красоту — только структура, стилей пока нет',
+          'Сохраните файл — он пригодится на неделе 2, когда добавите CSS'
+        ]}
+      ]
+    },
+    {
+      name: 'CSS — основы',
+      days: [
+        { t: 'Подключение CSS', subs: [
+          'freeCodeCamp: раздел "Basic CSS" — начало',
+          'Разберитесь в 3 способах подключить CSS (inline, внутри style, отдельный файл) — используйте отдельный файл style.css',
+          'Подключите style.css к своей странице о себе через тег link в head'
+        ]},
+        { t: 'Селекторы', subs: [
+          'MDN: статья "CSS selectors"',
+          'Потренируйтесь на css-diner (тренажёр на самом сайте называется CSS Diner, ищите в поиске "CSS Diner game")',
+          'Задайте разные стили для тегов, классов (.class) и id (#id) на своей странице'
+        ]},
+        { t: 'Блочная модель', subs: [
+          'freeCodeCamp: темы про margin, padding, border, box-sizing',
+          'MDN: статья "The box model" — с картинками, если не понятно на пальцах',
+          'Поэкспериментируйте: меняйте отступы у одного блока и смотрите, что происходит'
+        ]},
+        { t: 'Flexbox', subs: [
+          'Пройдите игру-тренажёр flexboxfroggy.com — это буквально игра, 20-30 минут',
+          'freeCodeCamp: раздел про Flexbox в "Basic CSS"',
+          'Расположите элементы своей формы в ряд с помощью display: flex'
+        ]},
+        { t: 'Цвет, шрифты, размеры', subs: [
+          'Найдите шрифт на fonts.google.com, подключите к своей странице',
+          'Разберитесь в разнице px, %, rem — MDN: "CSS values and units"',
+          'Оформите заголовки и текст на своей странице выбранным шрифтом и цветами'
+        ]},
+        { t: 'Стилизация страницы о себе', subs: [
+          'Возьмите страницу с недели 1 и добавьте ей стили целиком',
+          'Не бойтесь подсматривать готовые примеры лендингов для вдохновения (не копировать код, а смотреть композицию)',
+          'Цель — страница должна выглядеть как настоящий, а не "голый" сайт'
+        ]},
+        { t: 'Адаптивность', subs: [
+          'MDN: статья "Media queries" — как менять стили под разные экраны',
+          'Откройте свою страницу на телефоне (или через F12 → иконка телефона в DevTools) и найдите, что "ломается"',
+          'Добавьте media query, чтобы страница нормально выглядела на маленьком экране'
+        ]}
+      ]
+    },
+    {
+      name: 'JavaScript — основы',
+      days: [
+        { t: 'Первые шаги в JS', subs: [
+          'freeCodeCamp: раздел "JavaScript Algorithms and Data Structures" — начало',
+          'Создайте файл script.js, подключите его к своей странице через тег script в конце body',
+          'Выведите что-нибудь в консоль браузера через console.log("привет") и проверьте в F12 → Console'
+        ]},
+        { t: 'Переменные и типы данных', subs: [
+          'freeCodeCamp: темы про let, const, var, типы данных (строки, числа, булевы)',
+          'MDN: "JavaScript data types and data structures" — если нужна теория подробнее',
+          'Потренируйтесь: заведите 5 переменных разных типов и выводите их в консоль'
+        ]},
+        { t: 'Условия', subs: [
+          'freeCodeCamp: тема "if/else statements"',
+          'Напишите скрипт: переменная возраст, if/else выводит "можно" или "нельзя"',
+          'Если запутались в логике — проговорите условие вслух своими словами перед тем как писать код'
+        ]},
+        { t: 'Циклы и функции', subs: [
+          'freeCodeCamp: темы про for-циклы и объявление функций',
+          'Напишите функцию, которая принимает число и возвращает его квадрат',
+          'Напишите цикл, который выводит числа от 1 до 10 в консоль'
+        ]},
+        { t: 'Массивы', subs: [
+          'freeCodeCamp: раздел про массивы (push, pop, длина массива, перебор)',
+          'Заведите массив с 5 своими любимыми фильмами/играми, выведите каждый в консоль через цикл',
+          'MDN: "Array" — если нужны конкретные методы массива'
+        ]},
+        { t: 'Работа с DOM', subs: [
+          'MDN: "Introduction to the DOM" — как JS видит HTML-страницу',
+          'Изучите document.querySelector и document.getElementById — найдите разницу',
+          'Найдите на своей странице любой элемент через querySelector и измените его текст через console'
+        ]},
+        { t: 'Первое взаимодействие', subs: [
+          'MDN: "addEventListener" — как повесить обработчик на клик кнопки',
+          'Сделайте на своей странице кнопку, при клике на которую меняется текст',
+          'Если не срабатывает — проверьте, подключен ли script.js и нет ли ошибок в консоли (красный текст)'
+        ]}
+      ]
+    },
+    {
+      name: 'Проект 1 — лендинг',
+      days: [
+        { t: 'Планирование', subs: [
+          'Выберите тему (кофейня, барбершоп, курс, студия — любая понятная вам ниша)',
+          'На бумаге или в Figma (figma.com, бесплатный аккаунт) нарисуйте блоки страницы сверху вниз',
+          'Соберите 3-5 референсов похожих сайтов через Google Images по запросу "landing page design [ваша тема]"'
+        ]},
+        { t: 'Шапка и главный экран', subs: [
+          'Создайте новую папку под проект, отдельную от учебных файлов',
+          'Свёрстайте header: логотип/название + меню + кнопка действия',
+          'Свёрстайте первый экран (hero): крупный заголовок, подзаголовок, кнопка'
+        ]},
+        { t: 'Блок услуг/преимуществ', subs: [
+          'Расположите 3-4 карточки в ряд через Flexbox',
+          'В каждой карточке — иконка/картинка, заголовок, короткий текст',
+          'Если карточки "прыгают" по высоте — проверьте, что у них одинаковый padding и box-sizing'
+        ]},
+        { t: 'Отзывы или галерея', subs: [
+          'Добавьте блок с 2-3 отзывами (можно вымышленными для учебного проекта)',
+          'Или сделайте простую галерею изображений через Flexbox/Grid',
+          'Картинки берите с unsplash.com — бесплатные, без авторских прав'
+        ]},
+        { t: 'Футер и форма', subs: [
+          'Свёрстайте футер: контакты, соцсети, копирайт',
+          'Добавьте форму обратной связи (пока без реальной отправки — это будет проект 2)',
+          'Проверьте, что все ссылки в футере хотя бы никуда не ведут в ошибку (href="#")'
+        ]},
+        { t: 'Финальная проверка', subs: [
+          'Пройдитесь по всей странице сверху вниз, проверьте отступы между блоками',
+          'Откройте DevTools (F12) → иконка телефона, проверьте на 2-3 размерах экрана',
+          'Попросите кого-то незнакомого с проектом открыть страницу и сказать первое впечатление'
+        ]},
+        { t: 'Публикация', subs: [
+          'Загрузите проект на GitHub (как учились с трекером расходников — Add file → Upload files)',
+          'В настройках репозитория включите GitHub Pages: Settings → Pages → выберите main branch',
+          'Через пару минут сайт будет доступен по ссылке вида username.github.io/repo-name'
+        ]}
+      ]
+    },
+    {
+      name: 'Проект 2 — форма с отправкой',
+      days: [
+        { t: 'Планирование формы', subs: [
+          'Выберите назначение: форма записи, форма заявки, форма обратной связи',
+          'Определите, какие поля реально нужны (не больше 4-5 — длинные формы никто не заполняет)',
+          'Решите, куда должны приходить заявки — например, тот же Telegram, как в трекере расходников'
+        ]},
+        { t: 'Вёрстка формы', subs: [
+          'Свёрстайте поля с подписями (label) — это важно для доступности',
+          'Добавьте атрибут required к обязательным полям — браузер сам подсветит пустые',
+          'Стилизуйте поля так, чтобы было видно, какое активно (фокус) — псевдокласс :focus в CSS'
+        ]},
+        { t: 'Как работает отправка', subs: [
+          'MDN: статья "Sending form data" — общее понимание, как данные уходят с сайта',
+          'Вспомните, как был устроен api/send-telegram.js в прошлом проекте — механизм тот же',
+          'Разберитесь в разнице между GET и POST запросом'
+        ]},
+        { t: 'Подключение отправки', subs: [
+          'Если есть свой Vercel-проект — создайте похожую serverless-функцию для приёма формы',
+          'Если хочется проще — поищите сервис "Formspree" (formspree.io), он принимает формы без своего сервера',
+          'Подключите атрибут action формы к выбранному адресу'
+        ]},
+        { t: 'Обратная связь пользователю', subs: [
+          'Добавьте сообщение "Спасибо, заявка отправлена" после успешной отправки',
+          'JS: используйте fetch с .then/.catch, чтобы поймать успех или ошибку',
+          'Спрячьте саму форму после отправки, чтобы нельзя было отправить дважды случайно'
+        ]},
+        { t: 'Обработка ошибок', subs: [
+          'Проверьте: что происходит, если оставить обязательное поле пустым',
+          'Добавьте текст ошибки под полем, если оно не прошло проверку',
+          'Проверьте форму на телефоне — легко ли попасть пальцем в поля'
+        ]},
+        { t: 'Публикация и тест', subs: [
+          'Задеплойте проект (GitHub Pages для статики или Vercel, если есть серверная часть)',
+          'Отправьте тестовую заявку сами себе с разных устройств',
+          'Попросите знакомого попробовать заполнить форму и рассказать, что было непонятно'
+        ]}
+      ]
+    },
+    {
+      name: 'Проект 3 — каталог/список',
+      days: [
+        { t: 'Планирование каталога', subs: [
+          'Выберите тему: товары, курсы, рецепты, книги — что угодно с повторяющейся структурой',
+          'Определите поля одного элемента (например: картинка, название, цена, категория)',
+          'Придумайте 8-12 элементов для каталога (можно вымышленных)'
+        ]},
+        { t: 'Карточки элементов', subs: [
+          'Свёрстайте одну карточку товара полностью',
+          'Через Flexbox или CSS Grid (MDN: "CSS Grid Layout") разложите карточки сеткой',
+          'Убедитесь, что карточки одинаковой высоты, даже если текст разной длины'
+        ]},
+        { t: 'Данные через JavaScript', subs: [
+          'Вместо того чтобы копировать HTML карточки 10 раз — заведите массив объектов в JS',
+          'Пример структуры: массив из объектов вида {название, цена, картинка}',
+          'Напишите цикл, который создаёт карточки из массива и вставляет на страницу (innerHTML или createElement)'
+        ]},
+        { t: 'Фильтрация', subs: [
+          'Добавьте кнопки-категории над каталогом',
+          'При клике на кнопку — показывайте только элементы нужной категории (менять display у карточек)',
+          'MDN: "Array.prototype.filter" — метод, который здесь пригодится'
+        ]},
+        { t: 'Поиск', subs: [
+          'Добавьте поле поиска сверху каталога',
+          'При вводе текста — фильтруйте элементы по совпадению в названии (метод includes)',
+          'Используйте событие "input" на поле поиска, чтобы фильтр работал по мере набора текста'
+        ]},
+        { t: 'Дизайн-полировка', subs: [
+          'Добавьте hover-эффекты на карточки (лёгкое увеличение или тень при наведении)',
+          'Проверьте отступы между карточками и краями экрана',
+          'Посмотрите референсы реальных интернет-магазинов для вдохновения по мелочам'
+        ]},
+        { t: 'Финал и разбор', subs: [
+          'Проверьте на телефоне — сетка должна перестраиваться в 1-2 колонки',
+          'Опубликуйте на GitHub Pages',
+          'Выпишите себе на бумаге, что было самым сложным в этом проекте — это и есть тема для дополнительного изучения'
+        ]}
+      ]
+    },
+    {
+      name: 'Git, GitHub и инструменты',
+      days: [
+        { t: 'Установка Git', subs: [
+          'Скачайте Git с git-scm.com, установите с настройками по умолчанию',
+          'Откройте терминал (в Windows — Git Bash, который установился вместе с Git)',
+          'Введите git --version — если видите номер версии, всё установилось'
+        ]},
+        { t: 'Первые команды', subs: [
+          'Пройдите интерактивный тренажёр learngitbranching.js.org — первые 5-6 уровней',
+          'В терминале зайдите в папку проекта (команда cd путь_к_папке)',
+          'Введите git init, затем git add ., затем git commit -m "первый коммит"'
+        ]},
+        { t: 'Push и Pull', subs: [
+          'На GitHub создайте пустой репозиторий (без README на этот раз)',
+          'Свяжите локальную папку с ним: git remote add origin ссылка_на_репозиторий',
+          'Отправьте код командой git push -u origin main'
+        ]},
+        { t: 'Свой проект через терминал', subs: [
+          'Возьмите один из готовых проектов (лендинг, форму или каталог)',
+          'Полностью повторите путь git init → add → commit → push для него, без веб-интерфейса GitHub',
+          'Если ошибка — читайте текст ошибки внимательно, обычно там прямо написано, что не так'
+        ]},
+        { t: '.gitignore и секреты', subs: [
+          'Изучите на gitignore.io — генератор файлов .gitignore под разные языки',
+          'Разберитесь, зачем в файл .gitignore добавляют node_modules, .env и подобное',
+          'Вспомните историю с токеном бота в этом чате — вот именно из-за таких случаев .gitignore и придуман'
+        ]},
+        { t: 'Переменные окружения', subs: [
+          'Вспомните, как были устроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID в проекте на Vercel',
+          'MDN или любая статья по запросу "environment variables explained for beginners"',
+          'Правило на всю жизнь: пароли, токены и ключи — никогда не в коде, только в переменных окружения'
+        ]},
+        { t: 'Повтор деплоя без подсказок', subs: [
+          'Возьмите новый маленький проект (можно просто HTML-страницу)',
+          'Пройдите путь GitHub → Vercel → домен полностью самостоятельно, не открывая старую переписку',
+          'Если застряли — сначала попробуйте 10 минут сами, потом уже спрашивайте'
+        ]}
+      ]
+    },
+    {
+      name: 'Знакомство с React',
+      days: [
+        { t: 'Зачем нужен React', subs: [
+          'Прочитайте на react.dev раздел "Quick Start" — введение своими словами',
+          'Посмотрите одно короткое видео на YouTube по запросу "React для начинающих объяснение"',
+          'Не пытайтесь понять всё сразу — цель на сегодня просто уловить общую идею компонентов'
+        ]},
+        { t: 'Первый компонент', subs: [
+          'На react.dev пройдите официальный интерактивный туториал (там есть песочница в браузере, ничего ставить не нужно)',
+          'Разберитесь, что такое JSX — по сути HTML внутри JavaScript',
+          'Напишите свой первый компонент, который просто выводит "Привет, мир"'
+        ]},
+        { t: 'JSX подробнее', subs: [
+          'react.dev: раздел "Writing Markup with JSX"',
+          'Попробуйте вставить JS-переменную внутрь JSX через фигурные скобки {переменная}',
+          'Пересоберите один блок своего старого лендинга (например, карточку) в виде React-компонента'
+        ]},
+        { t: 'Состояние (useState)', subs: [
+          'react.dev: раздел "State: A Component\'s Memory"',
+          'Сделайте компонент-счётчик: кнопка "+1" увеличивает число на экране',
+          'Если не понятно с первого раза — это нормально, useState первое время у всех вызывает путаницу'
+        ]},
+        { t: 'Пересборка проекта', subs: [
+          'Возьмите свой каталог из проекта 3',
+          'Превратите одну карточку товара в React-компонент, который принимает данные через props',
+          'Не обязательно переделывать весь проект — достаточно 1-2 компонентов для практики'
+        ]},
+        { t: 'Props подробнее', subs: [
+          'react.dev: раздел "Passing Props to a Component"',
+          'Передайте в свой компонент карточки разные данные через props и убедитесь, что каждая карточка разная',
+          'Разберитесь в разнице между props (снаружи) и state (внутри компонента)'
+        ]},
+        { t: 'Деплой React-проекта', subs: [
+          'Создайте новый React-проект через Vite (в терминале: npm create vite@latest)',
+          'Загрузите на GitHub так же, как раньше',
+          'Импортируйте в Vercel — он сам определит, что это React-проект, и настроит сборку'
+        ]}
+      ]
+    },
+    {
+      name: 'Портфолио и подготовка к заказам',
+      days: [
+        { t: 'Инвентаризация проектов', subs: [
+          'Соберите ссылки на все готовые проекты в один документ',
+          'У каждого проекта отметьте: чему научились, что было сложно',
+          'Сделайте скриншоты каждого проекта — пригодятся для портфолио'
+        ]},
+        { t: 'Планирование портфолио', subs: [
+          'Посмотрите 3-5 примеров портфолио начинающих разработчиков по запросу "developer portfolio site examples"',
+          'Определите структуру: о себе, проекты, контакты — обычно этого достаточно',
+          'Не переусложняйте на старте — простой аккуратный сайт лучше недоделанного сложного'
+        ]},
+        { t: 'Вёрстка портфолио', subs: [
+          'Соберите портфолио, используя все накопленные навыки (HTML/CSS, по желанию React)',
+          'В блок проектов вставьте скриншоты и ссылки на живые версии и на GitHub-код',
+          'Напишите короткий текст о себе — простыми словами, без канцелярита'
+        ]},
+        { t: 'Описание услуг', subs: [
+          'Сформулируйте 2-3 услуги, которые готовы предлагать (например: лендинг, портфолио-сайт, форма с отправкой)',
+          'Для каждой услуги напишите примерный срок и что входит',
+          'Избегайте общих фраз вроде "качественно и недорого" — пишите конкретику'
+        ]},
+        { t: 'Изучение бирж фриланса', subs: [
+          'Откройте Kwork.ru, FL.ru, Upwork.com — посмотрите по 5-10 профилей в категории "веб-разработка"',
+          'Обратите внимание, как оформлены успешные профили новичков (не только топов)',
+          'Выпишите себе идеи, что нравится в чужих профилях'
+        ]},
+        { t: 'Создание профиля', subs: [
+          'Зарегистрируйтесь на одной бирже (для старта хватит одной)',
+          'Заполните профиль полностью: фото, описание, портфолио, услуги',
+          'Установите стартовую цену ниже средней по рынку — на старте важнее отзывы, чем доход'
+        ]},
+        { t: 'Итог 60 дней', subs: [
+          'Перечитайте весь путь — от первой HTML-страницы до сайта-портфолио',
+          'Отметьте для себя 3 темы, в которых чувствуете себя увереннее всего',
+          'Дальше — практика на реальных заказах, это нормальный и единственный способ расти дальше'
+        ]}
+      ]
+    }
+  ];
+
+  var container = document.getElementById('lt-weeks');
+  var totalDays = 0;
+  WEEKS.forEach(function(w) { totalDays += w.days.length; });
+
+  var completed = {};
+
+  async function load() {
+    try {
+      var res = await fetch('/api/progress');
+      var data = await res.json();
+      completed = (data.completed && typeof data.completed === 'object') ? data.completed : {};
+    } catch (e) {
+      console.error('Ошибка загрузки прогресса:', e);
+      completed = {};
+    }
+    render();
+  }
+
+  async function save() {
+    try {
+      var res = await fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ completed: completed })
+      });
+      var data = await res.json();
+      if (!data.success) {
+        console.error('Не удалось сохранить прогресс:', data);
+      }
+    } catch (e) {
+      console.error('Ошибка сохранения прогресса:', e);
+    }
+  }
+
+  function dayKey(weekIdx, dayIdx) {
+    return weekIdx + '-' + dayIdx;
+  }
+
+  function toggleDone(weekIdx, dayIdx) {
+    var key = dayKey(weekIdx, dayIdx);
+    completed[key] = !completed[key];
+    save();
+    render();
+  }
+
+  function render() {
+    container.innerHTML = '';
+    var dayCounter = 0;
+    var totalDone = 0;
+
+    WEEKS.forEach(function(week, weekIdx) {
+      var weekDone = 0;
+      week.days.forEach(function(_, dayIdx) {
+        if (completed[dayKey(weekIdx, dayIdx)]) weekDone++;
+      });
+      totalDone += weekDone;
+
+      var weekEl = document.createElement('div');
+      weekEl.className = 'lt-week';
+      if (weekDone > 0 && weekDone < week.days.length) weekEl.classList.add('lt-open');
+
+      var startDay = dayCounter + 1;
+      var endDay = dayCounter + week.days.length;
+
+      var header = document.createElement('div');
+      header.className = 'lt-week-header';
+      header.innerHTML =
+        '<div class="lt-week-title-group">' +
+          '<span class="lt-week-num">Неделя ' + (weekIdx + 1) + '</span>' +
+          '<span class="lt-week-name">' + week.name + '</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;">' +
+          '<span class="lt-week-days">дни ' + startDay + '\u2013' + endDay + '</span>' +
+          '<span class="lt-week-progress" style="margin-left:10px;">' + weekDone + '/' + week.days.length + '</span>' +
+          '<span class="lt-week-chevron">\u25B8</span>' +
+        '</div>';
+      header.addEventListener('click', function() { weekEl.classList.toggle('lt-open'); });
+      weekEl.appendChild(header);
+
+      var body = document.createElement('div');
+      body.className = 'lt-week-body';
+
+      week.days.forEach(function(day, dayIdx) {
+        dayCounter++;
+        var currentDayNum = dayCounter;
+        var isDone = !!completed[dayKey(weekIdx, dayIdx)];
+
+        var dayEl = document.createElement('div');
+        dayEl.className = 'lt-day' + (isDone ? ' lt-done' : '');
+
+        var head = document.createElement('div');
+        head.className = 'lt-day-head';
+        head.innerHTML =
+          '<div class="lt-checkbox" data-role="check">' + (isDone ? '\u2713' : '') + '</div>' +
+          '<div class="lt-day-text"><span class="lt-day-num">День ' + currentDayNum + '</span><span class="lt-day-label">' + day.t + '</span></div>' +
+          '<div class="lt-day-toggle">\u25B8</div>';
+
+        head.querySelector('[data-role="check"]').addEventListener('click', function(e) {
+          e.stopPropagation();
+          toggleDone(weekIdx, dayIdx);
+        });
+        head.addEventListener('click', function() {
+          dayEl.classList.toggle('lt-substeps-open');
+        });
+
+        dayEl.appendChild(head);
+
+        var subsEl = document.createElement('div');
+        subsEl.className = 'lt-substeps';
+        day.subs.forEach(function(s) {
+          var subEl = document.createElement('div');
+          subEl.className = 'lt-substep';
+          subEl.innerHTML = '<span class="lt-substep-dot">\u2192</span><span>' + s + '</span>';
+          subsEl.appendChild(subEl);
+        });
+        dayEl.appendChild(subsEl);
+
+        body.appendChild(dayEl);
+      });
+
+      weekEl.appendChild(body);
+      container.appendChild(weekEl);
+    });
+
+    document.getElementById('lt-count').textContent = totalDone + ' / ' + totalDays;
+    document.getElementById('lt-progress-fill').style.width = (totalDays ? (totalDone / totalDays * 100) : 0) + '%';
+  }
+
+  document.getElementById('lt-reset').addEventListener('click', function() {
+    if (confirm('Сбросить весь прогресс?')) {
+      completed = {};
+      save();
+      render();
+    }
+  });
+
+  load();
+})();
+</script>
